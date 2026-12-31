@@ -18,6 +18,7 @@ class TaskScheduler:
         """Initialize the TaskScheduler."""
         self.tasks: list[dict[str, Any]] = []
         self.running = False
+        self._scheduler = schedule.Scheduler()
 
     def add_task(self, func: Callable, interval: int, unit: str = "seconds") -> None:
         """Add a task to the schedule.
@@ -27,20 +28,17 @@ class TaskScheduler:
             interval: Interval between runs.
             unit: Time unit (seconds, minutes, hours, days).
         """
-        if unit == "seconds":
-            schedule.every(interval).seconds.do(func)
-        elif unit == "minutes":
-            schedule.every(interval).minutes.do(func)
-        elif unit == "hours":
-            schedule.every(interval).hours.do(func)
-        elif unit == "days":
-            schedule.every(interval).days.do(func)
+        if interval < 1:
+            raise ValueError("Interval must be at least 1")
+        if unit not in ("seconds", "minutes", "hours", "days"):
+            raise ValueError(f"Unsupported time unit: {unit}")
+        getattr(self._scheduler.every(interval), unit).do(func)
 
         self.tasks.append({"func": func, "interval": interval, "unit": unit})
 
     def run_pending(self) -> None:
         """Run all pending tasks."""
-        schedule.run_pending()
+        self._scheduler.run_pending()
 
     def start(self, blocking: bool = True) -> None:
         """Start the scheduler.
@@ -58,11 +56,10 @@ class TaskScheduler:
     def stop(self) -> None:
         """Stop the scheduler."""
         self.running = False
-        schedule.clear()
 
     def clear_tasks(self) -> None:
         """Clear all scheduled tasks."""
-        schedule.clear()
+        self._scheduler.clear()
         self.tasks.clear()
 
 
