@@ -161,8 +161,9 @@ def cleanup_empty_directories(root: str) -> int:
         Number of directories removed.
     """
     removed = 0
-    for dirpath, dirnames, filenames in os.walk(root, topdown=False):
-        if not dirnames and not filenames:
+    root = os.path.abspath(root)
+    for dirpath, _, _ in os.walk(root, topdown=False):
+        if dirpath != root and not os.listdir(dirpath):
             os.rmdir(dirpath)
             removed += 1
     return removed

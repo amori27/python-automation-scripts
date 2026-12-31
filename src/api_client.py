@@ -153,7 +153,8 @@ def paginate_api(
         all_results.extend(data)
         page += 1
 
-        if response.get("total_pages", 0) < page:
+        total_pages = response.get("total_pages")
+        if total_pages is not None and page > total_pages:
             break
 
     return all_results
